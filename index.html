@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Series en pista</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Series">
+<meta name="theme-color" content="#b2371e">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b2371e,#3d140b);--in:light-dark(#fff,#160c09);--ink:light-dark(#23120d,#fff3ee);--dim:light-dark(#6b4a40,#cfada2);--lane:light-dark(#d9654c,#7a2c1b);--hi:#ffd43b;--line:light-dark(#ead9d3,#40231b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:#fff;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num,svg text{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05}
+h1{font-size:34px;margin:0}h2{font-size:27px;margin:0 0 12px}p{margin:0}
+button{font:600 16px Barlow,system-ui,sans-serif;min-height:44px;border:0;border-radius:10px;cursor:pointer;touch-action:manipulation;color:inherit;background:none;padding:8px 14px}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.go{background:var(--hi);color:#23120d;font:700 27px "Barlow Condensed","Arial Narrow",sans-serif;width:100%;min-height:72px;border-radius:14px}
+.wrap{max-width:980px;margin:auto;padding:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#top{display:grid;gap:12px;justify-items:center;padding-bottom:22px}
+#snd{flex:none}#top header{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#track{display:block;width:min(100%,calc(62vh*.682),370px);min-width:220px;height:auto}
+#big{font-size:74px;font-variant-numeric:tabular-nums}
+#ctl{width:100%;max-width:460px;display:grid;gap:10px}
+#sub{display:flex;gap:8px}#sub button{flex:1;min-height:52px;border:2px solid #ffffffb0;padding:6px 8px;line-height:1.15}
+#msg{text-align:center;max-width:44ch}
+</style>
+<main>
+<section class="wrap" id="top">
+  <header><h1 id="ttl">Series en pista</h1><button id="snd" aria-pressed="true">Voz activada</button></header>
+  <svg id="track" viewBox="0 0 300 440" role="img" aria-label="Pista de atletismo con el cronómetro en el centro">
+    <g fill="none">
+      <path d="M278 150A128 128 0 0 0 22 150V290A128 128 0 0 0 278 290Z" stroke="var(--lane)" stroke-width="42"/>
+      <path d="M299 150A149 149 0 0 0 1 150V290A149 149 0 0 0 299 290Z" stroke="#fff" stroke-width="1.6"/>
+      <path d="M285 150A135 135 0 0 0 15 150V290A135 135 0 0 0 285 290Z" stroke="#fff" stroke-width="1.2"/>
+      <path d="M271 150A121 121 0 0 0 29 150V290A121 121 0 0 0 271 290Z" stroke="#fff" stroke-width="1.2"/>
+      <path id="prog" d="M278 150A128 128 0 0 0 22 150V290A128 128 0 0 0 278 290Z" stroke="var(--hi)" stroke-width="12" pathLength="1" stroke-dasharray="0 2"/>
+    </g>
+    <path d="M257 150A107 107 0 0 0 43 150V290A107 107 0 0 0 257 290Z" fill="var(--in)" stroke="#fff" stroke-width="3"/>
+    <path d="M257 150H299" stroke="#fff" stroke-width="6"/>
+    <path id="start" d="M-21 0H21" stroke="var(--hi)" stroke-width="5"/>
+    <g text-anchor="middle" fill="var(--ink)">
+      <text id="lab" x="150" y="138" font-size="25"></text>
+      <text id="big" x="150" y="220"></text>
+      <text id="l1" x="150" y="262" font-size="25"></text>
+      <text id="l2" x="150" y="293" font-size="20" fill="var(--dim)"></text>
+      <text id="l3" x="150" y="319" font-size="20" fill="var(--dim)"></text>
+    </g>
+    <g id="hare"><circle r="9" fill="#fff" stroke="#23120d" stroke-width="3"/></g>
+    <g id="dot"><circle r="13" fill="#23120d"/><circle r="9" fill="var(--hi)"/></g>
+  </svg>
+  <div id="ctl"><button class="go" id="main">Empezar</button><div id="sub"></div></div>
+  <p id="msg" role="status"></p>
+</section>
+
+<style>
+.sheet{background:var(--in);color:var(--ink)}
+#setup .wrap{padding-block:26px 34px;display:grid;gap:30px}
+@media(min-width:720px){#setup .wrap{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px}}
+.pre{display:flex;gap:8px;margin-bottom:8px}
+.pre button{flex:1;border:2px solid var(--line);font:700 23px "Barlow Condensed","Arial Narrow",sans-serif}
+.pre button[aria-pressed=true]{background:light-dark(#b2371e,#ffd43b);border-color:transparent;color:light-dark(#fff,#23120d)}
+.row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;gap:8px}
+.step{display:flex;align-items:center}.step button{width:46px;font-size:25px;padding:0;background:var(--line)}
+.step b{font:700 23px "Barlow Condensed","Arial Narrow",sans-serif;min-width:84px;text-align:center}
+.row label{flex:1}.row input[type=checkbox]{width:26px;height:26px;accent-color:#b2371e}
+.dim{color:var(--dim)}
+.h{border-bottom:1px solid var(--line);padding:12px 0}.h div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.h strong{font:700 22px "Barlow Condensed","Arial Narrow",sans-serif}
+</style>
+<section class="sheet" id="setup"><div class="wrap">
+  <div><h2>Tu sesión</h2><div class="pre" id="pre"></div><div id="cfg"></div>
+    <div class="row"><label for="fin">Dos últimas a 3:25–3:30/km, si vas con buenas sensaciones</label><input type="checkbox" id="fin"></div></div>
+  <div><h2>Cómo funciona</h2>
+    <p>Toca Empezar y guarda las manos: calentamiento, series, recuperaciones y vuelta a la calma se encadenan solas, con voz y pitidos.</p>
+    <p style="margin-top:10px">El GPS mide tu ritmo y cierra cada serie al completar la distancia. En la pista, el punto amarillo eres tú y el blanco es el ritmo objetivo.</p>
+    <p style="margin-top:10px">Mantén la pantalla encendida y la app a la vista: con el móvil bloqueado, el GPS se para. Si en una distancia medida la serie acaba antes de tiempo, baja la corrección GPS; si acaba tarde, súbela.</p>
+    <p style="margin-top:10px">Si notas dolor en el tendón rotuliano, toca Parar y corta el trabajo rápido.</p>
+    <h2 style="margin-top:28px">Sesiones guardadas</h2><div id="hist"></div></div>
+</div></section>
+
+<style>
+#sum .wrap{padding-block:26px 34px;max-width:620px;display:grid;gap:22px}
+.bar{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.bar i{display:flex;justify-content:space-between;align-items:center;font-style:normal;background:light-dark(#b2371e,#8d2e1a);color:#fff;border-radius:6px;padding:7px 10px;gap:8px;white-space:nowrap}
+.bar .num{font-size:21px}
+.pick{display:flex;gap:8px;margin-top:8px}.pick button{flex:1;border:2px solid var(--line);padding:6px}
+.pick button[aria-pressed=true]{background:var(--hi);color:#23120d;border-color:var(--hi)}
+input[type=range]{width:100%;height:44px;accent-color:#b2371e}
+dialog{border:0;border-radius:16px;padding:22px;background:var(--in);color:var(--ink);width:min(92vw,400px)}
+dialog::backdrop{background:#000a}dialog button{width:100%;margin-top:10px;border:2px solid var(--line)}
+dialog .pain{background:#b2371e;color:#fff;border-color:#b2371e}
+</style>
+<section class="sheet" id="sum" hidden><div class="wrap">
+  <div><h2>Tus series</h2><div id="bars"></div><p id="avg"></p></div>
+  <div><label for="rpe">Esfuerzo: <b id="rpeV">7</b> de 10</label><input type="range" id="rpe" min="1" max="10" value="7">
+    <p>¿Cómo ha respondido el tendón?</p><div class="pick" id="knee"></div></div>
+  <div><p class="dim" style="margin-bottom:10px">La sesión ya está guardada en este móvil.</p><button class="go" id="save">Listo</button></div>
+</div></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">¿Paramos?</h2><p>El tiempo está en pausa.</p>
+  <button class="pain" id="dPain">Me duele: pasar a vuelta a la calma</button><button id="dEnd">Terminar aquí</button><button id="dGo">Seguir entrenando</button></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),now=()=>Date.now();
+const mm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const PRE=[{n:6,d:500,f:210,s:220,r:90,w:12,c:9,fin:false},{n:8,d:400,f:210,s:220,r:90,w:12,c:9,fin:false}];
+let c={...PRE[0],g:0,...ls.get('series.cfg',{})},voice=ls.get('series.voice',true);
+let S=null,last={};
+const rng=(k,i)=>k.fin&&i>=k.n-2?[205,210]:[k.f,k.s];
+const target=(k,i)=>rng(k,i).map(p=>p*k.d/1000);
+const judge=(k,i,t)=>{const[a,b]=target(k,i);return t<a-1?'más rápida':t>b+1?'más lenta':'en ritmo'};
+
+/* Sonido y pantalla */
+let ac,wl;
+const beep=(f=880,t=.14)=>{if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.5,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+t)}catch{}};
+const say=t=>{if(!voice||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u)}catch{}};
+const buzz=p=>{try{navigator.vibrate?.(p)}catch{}};
+const talk=s=>{s=Math.round(s);return Math.floor(s/60)+' '+(s%60?String(s%60).padStart(2,'0'):'')};
+const wake=async()=>{try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}
+  if(S&&S.phase!=='sum')try{wl=await navigator.wakeLock.request('screen')}catch{warn.lock=true}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)wake()});
+
+/* GPS. Suma la velocidad que mide el receptor, más estable que unir puntos en curva.
+   Si el móvil no la da, mide tramos de 15 m entre posiciones. */
+let odo=0,pOdo=0,pT=0,fix=null,anchor=null,base=0,watch=null,sp=[],warn={};
+const hav=(a,b)=>{const r=Math.PI/180,x=(b.lo-a.lo)*r*Math.cos((a.la+b.la)/2*r),y=(b.la-a.la)*r;return Math.hypot(x,y)*6371000};
+const gpsOk=()=>!!fix&&now()-fix.t<6000;
+const est=()=>!fix?odo:odo+fix.v*Math.min(1.5,Math.max(0,(now()-fix.t)/1000))*(gpsOk()?1:0);
+const cur=()=>{if(!gpsOk()||!sp.length)return 0;const v=sp.reduce((a,b)=>a+b,0)/sp.length;return v>.8?1000/v:0};
+const onFix=p=>{warn.gps='';const q=p.coords;if(q.accuracy>25){warn.gps='Señal GPS débil (±'+Math.round(q.accuracy)+' m)';return}
+  let t=Math.abs(p.timestamp-now())<10000?p.timestamp:now();if(fix&&t<=fix.t)return;
+  const dop=q.speed!=null&&q.speed>=0&&!Number.isNaN(q.speed),n={la:q.latitude,lo:q.longitude,t,v:0,dop};
+  if(!fix){n.v=dop?q.speed:0;fix=n;anchor=n;base=odo;pT=t;pOdo=odo;return}
+  const dt=(t-fix.t)/1000,g=1+c.g/100,k=S?1+(S.k.g||0)/100:g;pT=fix.t;pOdo=odo;
+  if(dop){n.v=q.speed<.5?0:q.speed;if(n.v>12)return;
+    odo+=(dt<5&&fix.dop?(fix.v+n.v)/2*dt:Math.min(hav(fix,n),12*dt))*k;anchor=n;base=odo}
+  else{const h=hav(anchor,n);if(hav(fix,n)/dt>12)return;
+    if(h>15){base+=h*k;anchor=n;odo=Math.max(odo,base)}else if(h>4)odo=Math.max(odo,base+h*k);
+    n.v=Math.min(12,(odo-pOdo)/dt/k)}
+  n.v*=1;fix=n;sp.push(n.v*k);if(sp.length>5)sp.shift();
+  if(S&&!S.pause&&S.phase==='rep'){const e=S.o0+S.k.d;if(odo>=e){const f=odo>pOdo?Math.max(0,(e-pOdo)/(odo-pOdo)):1;return lap(Math.max(S.t0+1000,Math.min(now(),pT+f*(t-pT))))}}
+  if(S&&!S.pause){S.dd=odo-S.o0;keep()}};
+const gps=()=>{if(watch!=null)return;
+  if(!isSecureContext||!navigator.geolocation){warn.gps='El GPS solo funciona si abres la app desde una dirección https.';warn.no=true;return}
+  watch=navigator.geolocation.watchPosition(onFix,e=>{if(e.code===1){warn.gps='Permiso de ubicación denegado. Actívalo para este sitio en los ajustes del navegador y vuelve a abrir la app.';warn.no=true}else warn.gps='Buscando señal GPS'},{enableHighAccuracy:true,maximumAge:0,timeout:15000})};
+const gpsOff=()=>{if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;fix=null;sp=[]};
+
+/* Fases: calentar, serie, recuperar, calma y resumen se encadenan solas */
+const keep=()=>ls.set('series.now',S);
+const len=()=>({warm:S.k.w*60,rest:S.k.r+S.x,cool:S.k.c*60})[S.phase]*1000;
+const el=()=>(S.pause||now())-S.t0;
+const dist=()=>Math.max(0,(S.pause?odo:est())-S.o0);
+const enter=(p,at=now())=>{S.phase=p;S.t0=at;S.x=0;S.pause=0;S.o0=est();S.dd=0;last={};
+  const i=S.reps.length;
+  if(p==='warm')say('Calentamiento, '+S.k.w+' minutos. Trote suave');
+  if(p==='wait'){beep(400,.5);say('Espera, busco señal GPS')}
+  if(p==='rep'){beep(1320,.7);buzz(500);say('Serie '+(i+1)+' de '+S.k.n+'. ¡Ya!')}
+  if(p==='sum'){try{wl?.release()}catch{}gpsOff();store();drawSum();say('Sesión terminada')}
+  keep();draw()};
+const goRep=at=>enter(gpsOk()?'rep':'wait',at);
+const next=at=>{const p=S.phase;p==='warm'||p==='rest'?goRep(at):p==='wait'?enter('rep',at):p==='rep'?lap():enter('sum',at)};
+const lap=(at=now())=>{const t=(at-S.t0)/1000,i=S.reps.length;S.reps.push(t);const j=judge(S.k,i,t),end=S.reps.length>=S.k.n;
+  enter(end?'cool':'rest',at);buzz([200,100,200]);beep(520,.6);
+  say(talk(t)+', '+j+(end?'. Series terminadas. Trote suave, vuelta a la calma':'. Recupera'))};
+const pause=()=>{if(S.pause){S.t0+=now()-S.pause;S.pause=0;S.o0=est()-(S.dd||0)}else{S.dd=dist();S.pause=now()}keep();draw()};
+
+const tick=()=>{if(!S||S.phase==='sum')return;
+  if(!S.pause){
+    if(S.phase==='wait'){if(gpsOk())enter('rep')}
+    else if(S.phase==='rep'){
+      const d=dist();if(gpsOk()&&d>=S.k.d)lap();
+      else{const m=Math.floor(d/100);if(m>(last.m||0)&&m*100<S.k.d){last.m=m;beep(880,.15);
+          const av=el()/d,[f,s]=rng(S.k,S.reps.length);say(m*100+'. '+(av<f-4?'Afloja':av>s+4?'Aprieta':'Bien'))}
+        if(!gpsOk()&&!last.lost){last.lost=1;say('Sin señal GPS')}else if(gpsOk())last.lost=0}}
+    else{const left=len()-el();
+      if(left<=0){next(left<-3000?now():S.t0+len());}
+      else{const r=Math.ceil(left/1000);if(r!==last.r){last.r=r;if(r<=3)beep(700);if(r===10&&S.phase!=='cool')say('Diez segundos para la serie '+(S.reps.length+1))}}}
+  }
+  if(S.phase!=='sum')paint()};
+
+/* Dibujo */
+const P=$('prog'),L=P.getTotalLength();
+const put=(e,f,rot)=>{f=((f%1)+1)%1;const p=P.getPointAtLength(f*L),q=P.getPointAtLength(((f+.002)%1)*L);e.setAttribute('transform',`translate(${p.x} ${p.y})`+(rot?` rotate(${Math.atan2(q.y-p.y,q.x-p.x)*180/Math.PI+90})`:''))};
+const txt=(a,b,x='',y='',z='')=>{[['lab',a],['big',b],['l1',x],['l2',y],['l3',z]].forEach(([i,t])=>{if($(i).textContent!==t)$(i).textContent=t})};
+const paint=()=>{const k=S?S.k:c,i=S?Math.min(S.reps.length,k.n-1):0,[a,b]=target(k,i),[f,s]=rng(k,i),goal=mm(a)+'–'+mm(b),pace='a '+mm(f)+'–'+mm(s)+'/km',ph=S?.phase,rep=ph==='rep';
+  $('start').style.display=k.d%400&&(!S||['wait','rep','rest'].includes(ph))?'':'none';put($('start'),-k.d/400,true);
+  $('hare').style.display=rep?'':'none';$('big').style.fontSize=S&&ph!=='sum'&&ph!=='wait'?'':'56px';
+  let frac=0;const cp=cur(),now5=cp&&cp<900?'ahora '+mm(cp)+'/km':gpsOk()?'GPS listo':'buscando GPS';
+  if(!S){txt('Hoy',k.n+' × '+k.d,goal,pace,mm(k.r)+' de recuperación');put($('dot'),-k.d/400)}
+  else if(ph==='sum'){txt('Hecho',S.reps.length+' × '+k.d,S.reps.length?'media '+mm(S.reps.reduce((x,y)=>x+y,0)/S.reps.length):'sin series');put($('dot'),0)}
+  else if(ph==='wait'){txt('Serie '+(S.reps.length+1)+' de '+k.n,'GPS…','buscando señal','sale sola al','encontrarla');put($('dot'),-k.d/400)}
+  else if(rep){const t=el()/1000,d=Math.min(k.d,dist());
+    txt('Serie '+(S.reps.length+1)+' de '+k.n,cp&&cp<900?mm(cp):'–:––',Math.floor(d)+' de '+k.d+' m','tiempo '+mm(Math.floor(t)),d>40?'media '+mm(t/d*1000)+'/km':pace);
+    put($('dot'),(d-k.d)/400);put($('hare'),(Math.min(1,t/((a+b)/2))-1)*k.d/400)}
+  else{const r=Math.ceil((len()-el())/1000);frac=Math.min(1,Math.max(0,el()/len()));const lt=S.reps.at(-1);
+    if(ph==='warm')txt('Calienta',mm(r),'trote 5:00–5:30/km',now5,(dist()/1000).toFixed(2).replace('.',',')+' km');
+    if(ph==='rest')txt('Recupera',mm(r),'última: '+mm(lt),judge(k,S.reps.length-1,lt),'sigue la '+(S.reps.length+1)+' de '+k.n);
+    if(ph==='cool')txt('A la calma',mm(r),'trote suave',now5,S.reps.length+' series hechas');
+    put($('dot'),frac)}
+  P.setAttribute('stroke-dasharray',frac+' 2');
+  const run=S&&ph!=='sum',m=run?(warn.gps||(fix&&!gpsOk()?'He perdido la señal GPS. Si no vuelve, usa «Ya he llegado».':'')||(warn.lock?'No puedo mantener la pantalla encendida: desactiva el bloqueo automático del móvil.':'')):'';
+  if($('msg').textContent!==m)$('msg').textContent=m};
+const draw=()=>{const p=S?.phase,run=S&&p!=='sum';
+  $('setup').hidden=!!S;$('sum').hidden=p!=='sum';$('ctl').hidden=p==='sum';
+  $('main').textContent=!S?'Empezar':S.pause?'Reanudar':'Pausa';
+  const b=[];if(run&&!S.pause){b.push([{warm:'Ir a las series',wait:'Salir sin GPS',rep:'Ya he llegado',rest:'Salir ya',cool:'Terminar'}[p],()=>p==='warm'||p==='rest'?goRep():next(now())]);
+    if(p==='rest')b.push(['+30 s',()=>{S.x+=30;keep();paint()}])}
+  if(run)b.push(['Parar',()=>{if(!S.pause)pause();$('dlg').showModal()}]);
+  $('sub').replaceChildren(...b.map(([t,fn])=>{const e=document.createElement('button');e.textContent=t;e.onclick=fn;return e}));
+  paint()};
+$('main').onclick=()=>{if(!S){odo=0;S={k:{...c},reps:[],x:0,pause:0,began:now(),rpe:7,knee:'Bien'};wake();gps();enter('warm');scrollTo(0,0);return}wake();gps();pause()};
+$('dGo').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('close',()=>{if(S?.pause&&S.phase!=='sum')pause()});
+$('dPain').onclick=()=>{S.knee='Dolor';enter('cool');say('Series canceladas. Camina, vuelta a la calma');$('dlg').close()};
+$('dEnd').onclick=()=>{enter('sum');$('dlg').close()};
+const snd=()=>{$('snd').textContent=voice?'Voz activada':'Solo pitidos';$('snd').setAttribute('aria-pressed',voice)};
+$('snd').onclick=()=>{voice=!voice;ls.set('series.voice',voice);snd();wake().then(()=>beep());if(voice)say('Voz activada')};
+
+/* Ajustes */
+const F=[['n','Series',1,1,20,v=>v],['d','Distancia',100,100,2000,v=>v+' m'],['f','Ritmo rápido',5,150,480,v=>mm(v)+'/km'],['s','Ritmo lento',5,150,480,v=>mm(v)+'/km'],['r','Recuperación',15,15,600,mm],['w','Calentamiento',1,1,40,v=>v+' min'],['c','Vuelta a la calma',1,1,40,v=>v+' min'],['g','Corrección GPS',.5,-8,8,v=>(v>0?'+':'')+String(v).replace('.',',')+' %']];
+$('cfg').innerHTML=F.map(([k,l])=>`<div class="row"><span>${l}</span><div class="step"><button id="${k}-" aria-label="Bajar ${l}">−</button><b id="v-${k}"></b><button id="${k}+" aria-label="Subir ${l}">+</button></div></div>`).join('');
+$('pre').innerHTML=PRE.map((p,i)=>`<button id="p${i}">${p.n} × ${p.d} m</button>`).join('');
+const cfg=()=>{F.forEach(([k,,,,,f])=>$('v-'+k).textContent=f(c[k]));$('fin').checked=c.fin;PRE.forEach((p,i)=>$('p'+i).setAttribute('aria-pressed',p.n===c.n&&p.d===c.d));ls.set('series.cfg',c);if(!S)paint()};
+F.forEach(([k,,st,lo,hi])=>[-1,1].forEach(g=>$(k+(g<0?'-':'+')).onclick=()=>{c[k]=Math.min(hi,Math.max(lo,c[k]+g*st));if(k==='f')c.s=Math.max(c.s,c.f);if(k==='s')c.f=Math.min(c.f,c.s);cfg()}));
+PRE.forEach((p,i)=>$('p'+i).onclick=()=>{c={...p,g:c.g};cfg()});
+$('fin').onchange=e=>{c.fin=e.target.checked;cfg()};
+
+/* Resumen: se guarda solo al terminar */
+let H=ls.get('series.hist',[]);
+const store=()=>{const o={id:'s'+S.began,at:S.began,d:S.k.d,reps:S.reps.map(t=>Math.round(t*10)/10),rpe:S.rpe,knee:S.knee};H=[o,...H.filter(h=>h.id!==o.id)];ls.set('series.hist',H);keep()};
+const kneeUI=()=>$('knee').replaceChildren(...['Bien','Molestia','Dolor'].map(t=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',t===S.knee);b.onclick=()=>{S.knee=t;store();kneeUI()};return b}));
+const drawSum=()=>{const r=S.reps,mx=Math.max(...r,1);$('rpe').value=S.rpe;$('rpeV').textContent=S.rpe;
+  $('bars').innerHTML=r.map((t,i)=>`<div class="bar"><span class="num">${i+1}</span><i style="width:${Math.max(70,t/mx*100)}%"><span class="num">${mm(t)}</span><span>${mm(t/S.k.d*1000)}/km, ${judge(S.k,i,t)}</span></i></div>`).join('')||'<p>No has completado ninguna serie.</p>';
+  $('avg').textContent=r.length?`${(r.length*S.k.d/1000).toLocaleString('es-ES')} km rápidos, con ${Math.round(Math.max(...r)-Math.min(...r))} s entre la mejor y la peor serie.`:'';kneeUI()};
+$('rpe').oninput=e=>{S.rpe=+e.target.value;$('rpeV').textContent=S.rpe;store()};
+const reset=()=>{S=null;keep();draw();hist();scrollTo(0,0)};
+$('save').onclick=reset;
+const hist=()=>{H.sort((a,b)=>b.at-a.at);const box=$('hist');if(!H.length){box.innerHTML='<p class="dim">Aún no hay ninguna. Al terminar, tus tiempos quedarán aquí para comparar.</p>';return}
+  box.replaceChildren(...H.map(h=>{const e=document.createElement('div');e.className='h';const top=document.createElement('div'),s=document.createElement('strong'),x=document.createElement('button'),p=document.createElement('p');
+    s.textContent=new Date(h.at).toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})+', '+h.reps.length+' × '+h.d+' m';
+    p.textContent=h.reps.map(mm).join('  ')+(h.reps.length?'. ':'')+'Esfuerzo '+h.rpe+', tendón: '+h.knee.toLowerCase();
+    x.textContent='Borrar';x.onclick=()=>{if(!x.dataset.y){x.dataset.y=1;x.textContent='¿Seguro?';return}H=H.filter(q=>q.id!==h.id);ls.set('series.hist',H);hist()};
+    top.append(s,x);e.append(top,p);return e}))};
+
+/* Arranque: recupera una sesión a medias */
+const o=ls.get('series.now',null);if(o&&now()-o.began<4*36e5){S=o;if(S.phase!=='sum'){S.o0=-(S.dd||0);gps()}}
+snd();cfg();hist();if(S?.phase==='sum')drawSum();draw();setInterval(tick,100);
+document.addEventListener('pointerdown',()=>{if(S&&!ac)wake()});
+}
+</script>
+</body>
+</html>
